@@ -23,6 +23,19 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: "1mb" }));
+import cors from "cors";
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://my-fullstac-project-part-a.vercel.app"
+];
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 // API Routes
 app.use("/api/auth", authRoutes);
