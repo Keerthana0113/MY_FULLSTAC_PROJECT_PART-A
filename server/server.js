@@ -27,7 +27,7 @@ import cors from "cors";
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://my-fullstac-project-part-a.vercel.app"
+  "https://my-fullstac-project-part-a.vercel.app/login"
 ];
 
 app.use(cors({
