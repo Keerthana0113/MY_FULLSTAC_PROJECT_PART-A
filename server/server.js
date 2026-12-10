@@ -2,7 +2,12 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const dns = require("dns");
+
 require("dotenv").config();
+
+// Fix MongoDB DNS resolution
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const authRoutes = require("./routes/auth");
 const profileRoutes = require("./routes/profile");
