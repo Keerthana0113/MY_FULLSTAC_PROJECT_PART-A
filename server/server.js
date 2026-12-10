@@ -6,9 +6,10 @@ const dns = require("dns");
 
 require("dotenv").config();
 
-// Fix MongoDB DNS resolution
+// MongoDB DNS configuration
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
+// Import routes
 const authRoutes = require("./routes/auth");
 const profileRoutes = require("./routes/profile");
 const productRoutes = require("./routes/Productroute");
@@ -17,48 +18,66 @@ const orderRoutes = require("./routes/orders");
 
 const app = express();
 
-// Middleware
-app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173",
-}));
-
-app.use(express.json({ limit: "1mb" }));
-import cors from "cors";
-
+// Allowed frontend URLs
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://my-fullstac-project-part-a.vercel.app/login"
+  "https://my-fullstac-project-part-a.vercel.app"
 ];
 
+if (process.env.CLIENT_URL) {
+  const clientUrl = process.env.CLIENT_URL.trim().replace(/\/+$/, "");
+
+  if (!allowedOrigins.includes(clientUrl)) {
+    allowedOrigins.push(clientUrl);
+  }
+}
+
+// CORS middleware
 app.use(cors({
-  origin: allowedOrigins,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.error("Blocked CORS origin:", origin);
+    return callback(new Error("Origin not allowed by CORS"));
+  },
   credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
-// API Routes
+// Body parser
+app.use(express.json({ limit: "1mb" }));
+
+// Authentication routes
+app.use("/auth", authRoutes);
 app.use("/api/auth", authRoutes);
+
+// Other API routes
 app.use("/api/profile", profileRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 
-// Test route
+// Backend health check
 app.get("/", (req, res) => {
-  res.json({
-    message: "Full Stack Application Server is Running",
+  res.status(200).json({
+    success: true,
+    message: "Full Stack Application Server is Running"
   });
 });
 
 // Handle unknown routes
 app.use((req, res) => {
   res.status(404).json({
+    success: false,
     message: "API route not found",
+    path: req.originalUrl
   });
 });
 
-// Server and MongoDB connection
+// Start server
 const startServer = async () => {
   try {
     if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
@@ -71,8 +90,9 @@ const startServer = async () => {
 
     const PORT = process.env.PORT || 5000;
 
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+      console.log("Allowed frontend origins:", allowedOrigins);
     });
 
   } catch (error) {
