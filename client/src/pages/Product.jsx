@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API = "http://localhost:5000/api/products";
+const API = import.meta.env.VITE_API_URL;
 
 export default function Product() {
   const navigate = useNavigate();

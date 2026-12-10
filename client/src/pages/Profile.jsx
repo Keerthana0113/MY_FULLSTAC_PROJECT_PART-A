@@ -2,8 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API = "http://localhost:5000/api/profile";
-
+const API = import.meta.env.VITE_API_URL;
 const initialForm = {
   name: "",
   email: "",

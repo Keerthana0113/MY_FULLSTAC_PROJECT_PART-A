@@ -1,5 +1,9 @@
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -62,7 +66,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${API_URL}/auth/login`,
         {
           method: "POST",
           headers: {
@@ -92,10 +96,7 @@ function Login() {
       localStorage.setItem("token", data.token);
 
       if (data.user) {
-        localStorage.setItem(
-          "user",
-          JSON.stringify(data.user)
-        );
+        localStorage.setItem("user", JSON.stringify(data.user));
       }
 
       setSuccess("Login successful! Redirecting...");
@@ -108,8 +109,7 @@ function Login() {
       console.error("Login error:", error);
 
       setError(
-        error.message ||
-        "Unable to connect to the server."
+        error.message || "Unable to connect to the server."
       );
 
     } finally {
@@ -119,29 +119,13 @@ function Login() {
 
   return (
     <div className="auth-page">
-
       <div className="auth-card">
 
-        {/* LOGO */}
-
         <div className="auth-header">
-
-          <div className="auth-logo">
-            🔐
-          </div>
-
-          <h1>
-            Welcome Back
-          </h1>
-
-          <p>
-            Login to access your account
-          </p>
-
+          <div className="auth-logo">🔐</div>
+          <h1>Welcome Back</h1>
+          <p>Login to access your account</p>
         </div>
-
-
-        {/* ERROR MESSAGE */}
 
         {error && (
           <div className="auth-error">
@@ -149,27 +133,16 @@ function Login() {
           </div>
         )}
 
-
-        {/* SUCCESS MESSAGE */}
-
         {success && (
           <div className="auth-success">
             ✓ {success}
           </div>
         )}
 
-
-        {/* LOGIN FORM */}
-
         <form onSubmit={handleSubmit}>
 
-          {/* EMAIL */}
-
           <div className="form-group">
-
-            <label htmlFor="email">
-              Email Address
-            </label>
+            <label htmlFor="email">Email Address</label>
 
             <input
               id="email"
@@ -181,17 +154,10 @@ function Login() {
               autoComplete="email"
               disabled={loading}
             />
-
           </div>
 
-
-          {/* PASSWORD */}
-
           <div className="form-group">
-
-            <label htmlFor="password">
-              Password
-            </label>
+            <label htmlFor="password">Password</label>
 
             <input
               id="password"
@@ -203,18 +169,13 @@ function Login() {
               autoComplete="current-password"
               disabled={loading}
             />
-
           </div>
-
-
-          {/* LOGIN BUTTON */}
 
           <button
             type="submit"
             className="auth-button"
             disabled={loading}
           >
-
             {loading ? (
               <>
                 <span className="button-spinner"></span>
@@ -223,28 +184,20 @@ function Login() {
             ) : (
               "Login"
             )}
-
           </button>
 
         </form>
 
-
-        {/* REGISTER LINK */}
-
         <div className="auth-footer">
-
           <p>
             Don't have an account?{" "}
-
             <Link to="/register">
               Create an account
             </Link>
           </p>
-
         </div>
 
       </div>
-
     </div>
   );
 }

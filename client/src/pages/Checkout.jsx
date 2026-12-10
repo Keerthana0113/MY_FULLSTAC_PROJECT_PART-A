@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";import{Link,useNavigate}from"react-router-dom";
-const API="http://localhost:5000/api";const empty={customer:{name:"",email:"",phone:""},address:{line1:"",line2:"",city:"",state:"",postalCode:"",country:"India"}};
+const API = import.meta.env.VITE_API_URL;const empty={customer:{name:"",email:"",phone:""},address:{line1:"",line2:"",city:"",state:"",postalCode:"",country:"India"}};
 export default function Checkout(){const nav=useNavigate(),[form,setForm]=useState(empty),[cart,setCart]=useState({items:[],subtotal:0}),[error,setError]=useState(""),[saving,setSaving]=useState(false);const headers={Authorization:`Bearer ${localStorage.getItem("token")}`,"Content-Type":"application/json"};
 useEffect(()=>{Promise.all([fetch(`${API}/cart`,{headers}),fetch(`${API}/profile`,{headers})]).then(async([a,b])=>{if(a.status===401){nav("/login");return;}const c=await a.json(),p=await b.json();setCart(c);if(p.user)setForm(f=>({...f,customer:{...f.customer,name:p.user.name,email:p.user.email}}));if(p.profile)setForm(f=>({...f,address:{...f.address,line1:p.profile.address||"",city:p.profile.city||"",state:p.profile.state||"",postalCode:p.profile.postalCode||"",country:p.profile.country||"India"}}));}).catch(e=>setError(e.message));},[]);
 const change=(section,key,value)=>setForm(f=>({...f,[section]:{...f[section],[key]:value}}));

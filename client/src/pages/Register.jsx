@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
 function Register() {
   const navigate = useNavigate();
 
@@ -26,13 +28,11 @@ function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setMessage("");
 
     const name = form.name.trim();
     const email = form.email.trim();
 
-    // Validation
     if (!name || !email || !form.password || !form.confirmPassword) {
       setMessage("Please fill all fields");
       return;
@@ -58,20 +58,17 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            password: form.password,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password: form.password,
+        }),
+      });
 
       const data = await response.json();
 
@@ -89,10 +86,7 @@ function Register() {
 
     } catch (error) {
       console.error("Registration error:", error);
-
-      setMessage(
-        error.message || "Unable to connect to server"
-      );
+      setMessage(error.message || "Unable to connect to server");
 
     } finally {
       setLoading(false);
@@ -101,39 +95,24 @@ function Register() {
 
   return (
     <div className="auth-page">
-
       <div className="auth-card">
 
-        {/* HEADER */}
         <div className="auth-header">
-
-          <div className="auth-logo">
-            🔐
-          </div>
-
+          <div className="auth-logo">🔐</div>
           <h1>Create Account</h1>
-
           <p>Register a new user</p>
-
         </div>
 
-        {/* MESSAGE */}
         {message && (
           <div className="auth-error">
             {message}
           </div>
         )}
 
-        {/* REGISTER FORM */}
         <form onSubmit={handleSubmit}>
 
-          {/* NAME */}
           <div className="form-group">
-
-            <label htmlFor="name">
-              Full Name
-            </label>
-
+            <label htmlFor="name">Full Name</label>
             <input
               id="name"
               type="text"
@@ -144,16 +123,10 @@ function Register() {
               autoComplete="name"
               disabled={loading}
             />
-
           </div>
 
-          {/* EMAIL */}
           <div className="form-group">
-
-            <label htmlFor="email">
-              Email Address
-            </label>
-
+            <label htmlFor="email">Email Address</label>
             <input
               id="email"
               type="email"
@@ -164,16 +137,10 @@ function Register() {
               autoComplete="email"
               disabled={loading}
             />
-
           </div>
 
-          {/* PASSWORD */}
           <div className="form-group">
-
-            <label htmlFor="password">
-              Password
-            </label>
-
+            <label htmlFor="password">Password</label>
             <input
               id="password"
               type="password"
@@ -184,16 +151,10 @@ function Register() {
               autoComplete="new-password"
               disabled={loading}
             />
-
           </div>
 
-          {/* CONFIRM PASSWORD */}
           <div className="form-group">
-
-            <label htmlFor="confirmPassword">
-              Confirm Password
-            </label>
-
+            <label htmlFor="confirmPassword">Confirm Password</label>
             <input
               id="confirmPassword"
               type="password"
@@ -204,16 +165,13 @@ function Register() {
               autoComplete="new-password"
               disabled={loading}
             />
-
           </div>
 
-          {/* REGISTER BUTTON */}
           <button
             type="submit"
             className="auth-button"
             disabled={loading}
           >
-
             {loading ? (
               <>
                 <span className="button-spinner"></span>
@@ -222,26 +180,18 @@ function Register() {
             ) : (
               "Create Account"
             )}
-
           </button>
 
         </form>
 
-        {/* FOOTER */}
         <div className="auth-footer">
-
           <p>
             Already have an account?{" "}
-
-            <Link to="/login">
-              Login
-            </Link>
+            <Link to="/login">Login</Link>
           </p>
-
         </div>
 
       </div>
-
     </div>
   );
 }
