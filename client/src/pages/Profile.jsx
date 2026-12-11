@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API = import.meta.env.VITE_API_URL;
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api";
 const initialForm = {
   name: "",
   email: "",
@@ -56,11 +58,11 @@ function Profile() {
       }
 
       try {
-        const response = await fetch(API, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await fetch(`${API_URL}/products`, {
+  headers: {
+    Authorization: `Bearer ${token}`
+  }
+});
 
         const data = await response.json();
 
@@ -174,7 +176,7 @@ function Profile() {
       delete payload.__v;
       delete payload.isProfileComplete;
 
-      const response = await fetch(API, {
+      const response = await fetch(API_URL, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
