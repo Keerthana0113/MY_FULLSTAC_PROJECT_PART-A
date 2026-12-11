@@ -2,9 +2,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_URL =
+const API_URL = (
   import.meta.env.VITE_API_URL ||
-  "http://localhost:5000/api";
+  "https://my-fullstac-project-part-a-backend.onrender.com"
+).replace(/\/$/, "");
+
 const initialForm = {
   name: "",
   email: "",
@@ -58,11 +60,11 @@ function Profile() {
       }
 
       try {
-        const response = await fetch(`${API_URL}/products`, {
-  headers: {
-    Authorization: `Bearer ${token}`
-  }
-});
+        const response = await fetch(`${API_URL}/api/profile`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         const data = await response.json();
 
@@ -83,12 +85,10 @@ function Profile() {
         setForm({
           ...initialForm,
           ...profile,
-          name: user.name || "",
-          email: user.email || "",
+          name: user.name || profile.name || "",
+          email: user.email || profile.email || "",
           dateOfBirth: profile.dateOfBirth
-            ? new Date(profile.dateOfBirth)
-                .toISOString()
-                .slice(0, 10)
+            ? new Date(profile.dateOfBirth).toISOString().slice(0, 10)
             : "",
           skills: Array.isArray(profile.skills)
             ? profile.skills.join(", ")
@@ -104,7 +104,6 @@ function Profile() {
         });
 
         setCompletion(data.completion || 0);
-
       } catch (err) {
         setError(err.message);
       } finally {
@@ -113,7 +112,7 @@ function Profile() {
     };
 
     fetchProfile();
-  }, [token, navigate]);
+  }, [navigate, token]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -163,6 +162,7 @@ function Profile() {
     try {
       const payload = {
         ...form,
+        experience: Number(form.experience) || 0,
         skills: form.skills
           .split(",")
           .map((skill) => skill.trim())
@@ -176,7 +176,7 @@ function Profile() {
       delete payload.__v;
       delete payload.isProfileComplete;
 
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_URL}/api/profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -198,38 +198,39 @@ function Profile() {
         throw new Error(data.message || "Profile update failed");
       }
 
+      const updatedUser = data.user || {};
+      const updatedProfile = data.profile || {};
+
       setCompletion(data.completion || 0);
 
       setForm((previous) => ({
         ...previous,
-        ...data.profile,
-        name: data.user.name,
-        email: data.user.email,
-        dateOfBirth: data.profile.dateOfBirth
-          ? new Date(data.profile.dateOfBirth)
-              .toISOString()
-              .slice(0, 10)
-          : "",
-        skills: (data.profile.skills || []).join(", "),
+        ...updatedProfile,
+        name: updatedUser.name || previous.name,
+        email: updatedUser.email || previous.email,
+        dateOfBirth: updatedProfile.dateOfBirth
+          ? new Date(updatedProfile.dateOfBirth).toISOString().slice(0, 10)
+          : previous.dateOfBirth,
+        skills: Array.isArray(updatedProfile.skills)
+          ? updatedProfile.skills.join(", ")
+          : previous.skills,
         socialLinks: {
           ...initialForm.socialLinks,
-          ...data.profile.socialLinks,
+          ...updatedProfile.socialLinks,
         },
         preferences: {
           ...initialForm.preferences,
-          ...data.profile.preferences,
+          ...updatedProfile.preferences,
         },
       }));
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
+      if (data.user) {
+        localStorage.setItem("user", JSON.stringify(data.user));
+      }
 
       setMessage("Profile updated successfully!");
-
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Something went wrong");
     } finally {
       setSaving(false);
     }
@@ -244,7 +245,6 @@ function Profile() {
       <div className="profile-card">
 
         <div className="profile-heading">
-
           <div className="profile-avatar">
             {form.profileImage ? (
               <img
@@ -275,23 +275,16 @@ function Profile() {
               />
             </div>
           </div>
-
         </div>
 
-        {error && (
-          <div className="error-message">{error}</div>
-        )}
-
-        {message && (
-          <div className="success-message">{message}</div>
-        )}
+        {error && <div className="error-message">{error}</div>}
+        {message && <div className="success-message">{message}</div>}
 
         <form onSubmit={handleSubmit}>
 
           <h2>Personal Information</h2>
 
           <div className="profile-form-grid">
-
             <div className="form-group">
               <label>Full Name *</label>
               <input
@@ -359,13 +352,11 @@ function Profile() {
                 onChange={handleChange}
               />
             </div>
-
           </div>
 
           <h2>Contact Information</h2>
 
           <div className="profile-form-grid">
-
             {[
               ["phone", "Phone Number"],
               ["alternatePhone", "Alternate Phone"],
@@ -384,13 +375,11 @@ function Profile() {
                 />
               </div>
             ))}
-
           </div>
 
           <h2>Professional Information</h2>
 
           <div className="profile-form-grid">
-
             {[
               ["occupation", "Occupation"],
               ["company", "Company"],
@@ -442,13 +431,11 @@ function Profile() {
                 placeholder="https://example.com"
               />
             </div>
-
           </div>
 
           <h2>Social Media Links</h2>
 
           <div className="profile-form-grid">
-
             {[
               ["linkedin", "LinkedIn"],
               ["github", "GitHub"],
@@ -469,13 +456,11 @@ function Profile() {
                 />
               </div>
             ))}
-
           </div>
 
           <h2>Account Preferences</h2>
 
           <div className="profile-form-grid">
-
             <div className="form-group">
               <label>Language</label>
               <select
@@ -528,7 +513,6 @@ function Profile() {
                 Enable notifications
               </label>
             </div>
-
           </div>
 
           <button
@@ -538,14 +522,13 @@ function Profile() {
           >
             {saving ? "Saving Profile..." : "Save Profile"}
           </button>
-
         </form>
 
         <ChangePassword />
+
         <Link to="/dashboard">
           ← Back to Dashboard
         </Link>
-
       </div>
     </div>
   );
@@ -555,31 +538,118 @@ export default Profile;
 
 function ChangePassword() {
   const navigate = useNavigate();
-  const [values, setValues] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+
+  const [values, setValues] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const update = (e) => setValues(v => ({ ...v, [e.target.name]: e.target.value }));
-  const submit = async (e) => {
-    e.preventDefault(); setError(""); setMessage("");
-    if (values.newPassword.length < 6) return setError("New password must contain at least 6 characters.");
-    if (values.newPassword !== values.confirmPassword) return setError("New passwords do not match.");
-    setSaving(true);
-    try {
-      const response = await fetch("http://localhost:5000/api/auth/change-password", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
-        body: JSON.stringify({ currentPassword: values.currentPassword, newPassword: values.newPassword })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Unable to change password");
-      localStorage.removeItem("token"); localStorage.removeItem("user");
-      setMessage("Password changed. Please log in with your new password.");
-      setTimeout(() => navigate("/login", { replace: true }), 900);
-    } catch (err) { setError(err.message); } finally { setSaving(false); }
+
+  const update = (e) => {
+    setValues((v) => ({
+      ...v,
+      [e.target.name]: e.target.value,
+    }));
   };
-  return <section className="password-section"><h2>Change password</h2><form onSubmit={submit}>
-    {error && <div className="alert alert-error">{error}</div>}{message && <div className="auth-success">{message}</div>}
-    <div className="profile-form-grid">{[["currentPassword","Current password"],["newPassword","New password"],["confirmPassword","Confirm new password"]].map(([name,label])=><div className="form-group" key={name}><label>{label}</label><input type="password" name={name} value={values[name]} onChange={update} minLength="6" required autoComplete="new-password"/></div>)}</div>
-    <button className="button button-primary" disabled={saving}>{saving ? "Updating…" : "Update password"}</button>
-  </form></section>;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+
+    if (values.newPassword.length < 6) {
+      setError("New password must contain at least 6 characters.");
+      return;
+    }
+
+    if (values.newPassword !== values.confirmPassword) {
+      setError("New passwords do not match.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/auth/change-password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            currentPassword: values.currentPassword,
+            newPassword: values.newPassword,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to change password");
+      }
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      setMessage("Password changed successfully. Please log in again.");
+
+      setTimeout(() => {
+        navigate("/login", { replace: true });
+      }, 900);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="password-section">
+      <h2>Change Password</h2>
+
+      <form onSubmit={submit}>
+        {error && <div className="alert alert-error">{error}</div>}
+        {message && <div className="auth-success">{message}</div>}
+
+        <div className="profile-form-grid">
+          {[
+            ["currentPassword", "Current password"],
+            ["newPassword", "New password"],
+            ["confirmPassword", "Confirm new password"],
+          ].map(([name, label]) => (
+            <div className="form-group" key={name}>
+              <label>{label}</label>
+              <input
+                type="password"
+                name={name}
+                value={values[name]}
+                onChange={update}
+                minLength="6"
+                required
+                autoComplete="new-password"
+              />
+            </div>
+          ))}
+        </div>
+
+        <button className="button button-primary" disabled={saving}>
+          {saving ? "Updating..." : "Update Password"}
+        </button>
+      </form>
+    </section>
+  );
 }

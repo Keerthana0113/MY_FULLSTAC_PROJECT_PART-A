@@ -2,7 +2,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://my-fullstac-project-part-a-backend.onrender.com"
+).replace(/\/$/, "");
 
 export default function Product() {
   const navigate = useNavigate();
@@ -40,10 +43,14 @@ export default function Product() {
         }
 
         if (!response.ok) {
-          throw new Error(data.message || "Could not load products");
+          throw new Error(data.message || "Unable to load products");
         }
 
-        setProducts(Array.isArray(data) ? data : data.products || []);
+        const productList = Array.isArray(data)
+          ? data
+          : data.products || [];
+
+        setProducts(productList);
       } catch (err) {
         setError(err.message || "Something went wrong");
       } finally {
@@ -53,6 +60,11 @@ export default function Product() {
 
     loadProducts();
   }, [navigate]);
+
+  const categories = [
+    "All",
+    ...new Set(products.map((p) => p.category).filter(Boolean)),
+  ];
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -72,18 +84,22 @@ export default function Product() {
         return matchesSearch && matchesCategory;
       })
       .sort((a, b) => {
-        if (sort === "price-low") return a.price - b.price;
-        if (sort === "price-high") return b.price - a.price;
-        if (sort === "name") return a.name.localeCompare(b.name);
+        if (sort === "price-low") {
+          return Number(a.price) - Number(b.price);
+        }
 
-        return new Date(b.createdAt) - new Date(a.createdAt);
+        if (sort === "price-high") {
+          return Number(b.price) - Number(a.price);
+        }
+
+        if (sort === "name") {
+          return (a.name || "").localeCompare(b.name || "");
+        }
+
+        return new Date(b.createdAt || 0) -
+          new Date(a.createdAt || 0);
       });
   }, [products, search, category, sort]);
-
-  const categories = [
-    "All",
-    ...new Set(products.map((p) => p.category).filter(Boolean)),
-  ];
 
   return (
     <div className="page-wrap">
@@ -108,7 +124,7 @@ export default function Product() {
           </Link>
 
           <Link className="button button-primary" to="/add-product">
-            ＋ Add product
+            + Add product
           </Link>
         </div>
       </header>
@@ -120,12 +136,10 @@ export default function Product() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products..."
-            aria-label="Search products"
           />
         </label>
 
         <select
-          aria-label="Filter by category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
@@ -137,24 +151,22 @@ export default function Product() {
         </select>
 
         <select
-          aria-label="Sort products"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
           <option value="newest">Newest first</option>
           <option value="price-low">Price: low to high</option>
           <option value="price-high">Price: high to low</option>
-          <option value="name">Name A–Z</option>
+          <option value="name">Name A-Z</option>
         </select>
 
         <span className="results-count">
-          {filteredProducts.length}{" "}
-          {filteredProducts.length === 1 ? "product" : "products"}
+          {filteredProducts.length} products
         </span>
       </section>
 
       {loading && (
-        <div className="state-panel">Loading your products…</div>
+        <div className="state-panel">Loading products...</div>
       )}
 
       {error && (
@@ -218,7 +230,7 @@ export default function Product() {
 
           {!search && (
             <Link className="button button-primary" to="/add-product">
-              ＋ Add your first product
+              + Add your first product
             </Link>
           )}
         </div>
