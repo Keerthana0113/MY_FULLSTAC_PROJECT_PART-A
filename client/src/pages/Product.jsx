@@ -1,11 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://my-fullstac-project-part-a-backend.onrender.com"
-).replace(/\/$/, "");
+import { API_PREFIX } from "../config";
 
 export default function Product() {
   const navigate = useNavigate();
@@ -27,7 +23,7 @@ export default function Product() {
       }
 
       try {
-        const response = await fetch(`${API_URL}/api/products`, {
+        const response = await fetch(`${API_PREFIX}/products`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
