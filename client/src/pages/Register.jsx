@@ -2,7 +2,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://my-fullstac-project-part-a-backend.onrender.com"
+).replace(/\/$/, "");
 
 function Register() {
   const navigate = useNavigate();
@@ -58,7 +61,7 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/auth/register`, {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +90,6 @@ function Register() {
     } catch (error) {
       console.error("Registration error:", error);
       setMessage(error.message || "Unable to connect to server");
-
     } finally {
       setLoading(false);
     }
@@ -96,7 +98,6 @@ function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-
         <div className="auth-header">
           <div className="auth-logo">🔐</div>
           <h1>Create Account</h1>
@@ -110,7 +111,6 @@ function Register() {
         )}
 
         <form onSubmit={handleSubmit}>
-
           <div className="form-group">
             <label htmlFor="name">Full Name</label>
             <input
@@ -181,7 +181,6 @@ function Register() {
               "Create Account"
             )}
           </button>
-
         </form>
 
         <div className="auth-footer">
@@ -190,7 +189,6 @@ function Register() {
             <Link to="/login">Login</Link>
           </p>
         </div>
-
       </div>
     </div>
   );

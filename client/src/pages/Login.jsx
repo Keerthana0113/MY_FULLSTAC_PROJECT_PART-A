@@ -2,8 +2,10 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://my-fullstac-project-part-a-backend.onrender.com"
+).replace(/\/$/, "");
 
 function Login() {
   const navigate = useNavigate();
@@ -65,19 +67,16 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/auth/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email,
-            password,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
 
       const data = await response.json();
 
@@ -107,11 +106,7 @@ function Login() {
 
     } catch (error) {
       console.error("Login error:", error);
-
-      setError(
-        error.message || "Unable to connect to the server."
-      );
-
+      setError(error.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -120,7 +115,6 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-
         <div className="auth-header">
           <div className="auth-logo">🔐</div>
           <h1>Welcome Back</h1>
@@ -140,10 +134,8 @@ function Login() {
         )}
 
         <form onSubmit={handleSubmit}>
-
           <div className="form-group">
             <label htmlFor="email">Email Address</label>
-
             <input
               id="email"
               type="email"
@@ -158,7 +150,6 @@ function Login() {
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
-
             <input
               id="password"
               type="password"
@@ -185,7 +176,6 @@ function Login() {
               "Login"
             )}
           </button>
-
         </form>
 
         <div className="auth-footer">
@@ -196,7 +186,6 @@ function Login() {
             </Link>
           </p>
         </div>
-
       </div>
     </div>
   );
